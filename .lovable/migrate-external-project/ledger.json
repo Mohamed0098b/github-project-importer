@@ -1,0 +1,4 @@
+[
+  {"capability":"code (plaza page, characters, styles, images)","source":"github inabab436-cell/fanelissahsycwheb","outcome":"migrate","status":"verified","next_action":"none"},
+  {"capability":"schema / records / auth / storage / payments / email / endpoints / schedules / secrets","source":"github","outcome":"absent in source","status":"verified","next_action":"none"}
+]
