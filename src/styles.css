@@ -185,3 +185,13 @@
 .elissa-album { font-family: "Cinzel", serif; font-weight: 700; font-size: clamp(0.8rem, 2.6vmin, 1.4rem); letter-spacing: 0.5em; margin-top: 0.1em;
   color: var(--elissa-gold); text-shadow: 0 0 10px var(--elissa-glow); padding-left: 0.5em; }
 @media (prefers-reduced-motion: reduce) { .elissa-name { animation: none; } }
+
+/* Layered plaza scene: the stage covers its container (like object-cover) and every layer sits on it in % */
+.plaza-root { container-type: size; }
+.plaza-stage {
+  position: absolute; left: 50%; top: 50%;
+  width: max(100cqw, calc(100cqh * var(--plaza-ar)));
+  height: max(100cqh, calc(100cqw / var(--plaza-ar)));
+  transform: translate(-50%, -50%);
+}
+.plaza-layer { position: absolute; max-width: none; user-select: none; pointer-events: none; }

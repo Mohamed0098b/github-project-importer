@@ -1,13 +1,11 @@
-import boyBlack from "@/assets/char-boy-black.png";
-import girlBlack from "@/assets/char-girl-black.png";
-import boyWhite from "@/assets/char-boy-white.png";
-import girlPink from "@/assets/char-girl-pink.png";
+import { SKINS, type Skin } from "./characterParts";
 
-export const SKINS = { boyBlack, girlBlack, boyWhite, girlPink } as const;
-export type Skin = keyof typeof SKINS;
+export { SKINS };
+export type { Skin };
 export type Action = "idle" | "walk" | "wave";
 
 const HIP = 0.63;
+const PART = "absolute inset-0 h-full w-auto max-w-none select-none";
 
 export type CharacterProps = {
   skin: Skin;
@@ -24,6 +22,7 @@ export type CharacterProps = {
 /** 2D sprite character animated with CSS (no 3D). Size scales with depth (y). */
 export function Character({ skin, x, y, action = "idle", facing = "right", selected, name, bubble }: CharacterProps) {
   const scale = 0.55 + (y / 100) * 0.6;
+  const { parts, width, height } = SKINS[skin];
   return (
     <div
       className="absolute -translate-x-1/2 -translate-y-full"
@@ -38,13 +37,18 @@ export function Character({ skin, x, y, action = "idle", facing = "right", selec
       <div className="absolute left-1/2 top-full h-[8%] w-[80%] -translate-x-1/2 -translate-y-1/2 rounded-[50%] bg-foreground/30 blur-[2px]" />
       <div className="h-full" style={{ transform: facing === "left" ? "scaleX(-1)" : undefined }}>
         <div className={`plaza-${action} relative h-full origin-bottom`} style={{ animationDelay: `${-((x * 7 + y * 3) % 10) / 4}s` }}>
-          {/* Cutout rig: same sprite sliced into torso + two legs */}
-          <img src={SKINS[skin]} alt="" aria-hidden draggable={false} className="plaza-leg-l absolute inset-0 h-full w-auto max-w-none select-none"
-            style={{ clipPath: `polygon(0 ${HIP * 100}%, 50% ${HIP * 100}%, 50% 100%, 0 100%)`, transformOrigin: `38% ${HIP * 100}%` }} />
-          <img src={SKINS[skin]} alt="" aria-hidden draggable={false} className="plaza-leg-r absolute inset-0 h-full w-auto max-w-none select-none"
-            style={{ clipPath: `polygon(50% ${HIP * 100}%, 100% ${HIP * 100}%, 100% 100%, 50% 100%)`, transformOrigin: `62% ${HIP * 100}%` }} />
-          <img src={SKINS[skin]} alt={name ?? skin} draggable={false} className="plaza-torso relative h-full w-auto max-w-none select-none"
-            style={{ clipPath: `inset(0 0 ${(1 - HIP - 0.02) * 100}% 0)`, transformOrigin: `50% ${HIP * 100}%` }} />
+          {/* Layered rig: six separate parts stacked on one canvas (legs under, then body, arms, head) */}
+          <img src={parts.legL} alt="" aria-hidden draggable={false} data-part="leg-l" width={width} height={height}
+            className={`plaza-leg-l ${PART}`} style={{ transformOrigin: `38% ${HIP * 100}%` }} />
+          <img src={parts.legR} alt="" aria-hidden draggable={false} data-part="leg-r" width={width} height={height}
+            className={`plaza-leg-r ${PART}`} style={{ transformOrigin: `62% ${HIP * 100}%` }} />
+          <div className="plaza-torso relative h-full" style={{ transformOrigin: `50% ${HIP * 100}%` }}>
+            <img src={parts.body} alt={name ?? skin} draggable={false} data-part="body" width={width} height={height}
+              className="plaza-body relative h-full w-auto max-w-none select-none" />
+            <img src={parts.armL} alt="" aria-hidden draggable={false} data-part="arm-l" width={width} height={height} className={`plaza-arm-l ${PART}`} />
+            <img src={parts.armR} alt="" aria-hidden draggable={false} data-part="arm-r" width={width} height={height} className={`plaza-arm-r ${PART}`} />
+            <img src={parts.head} alt="" aria-hidden draggable={false} data-part="head" width={width} height={height} className={`plaza-head ${PART}`} />
+          </div>
         </div>
       </div>
     </div>

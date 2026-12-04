@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import landscape from "@/assets/plaza-elissa-landscape.jpg";
-import portrait from "@/assets/plaza-elissa-portrait.jpg";
+import { PlazaScene } from "@/components/plaza/PlazaScene";
+import { FIRST_PAINT } from "@/components/plaza/sceneLayers";
 import { Character } from "@/components/plaza/Character";
 import { useCrowd, type Agent } from "@/components/plaza/useCrowd";
 
@@ -15,18 +15,20 @@ const START: Agent[] = [
 ];
 
 export const Route = createFileRoute("/")({
-  head: () => ({ meta: [{ title: "Elissa Fan Plaza — Album 14" }, { name: "description", content: "The virtual fan plaza of Elissa, celebrating Album 14." }, { property: "og:title", content: "Elissa Fan Plaza — Album 14" }, { property: "og:description", content: "The virtual fan plaza of Elissa, celebrating Album 14." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }] }),
+  head: () => ({ meta: [{ title: "Elissa Fan Plaza — Album 14" }, { name: "description", content: "The virtual fan plaza of Elissa, celebrating Album 14." }, { property: "og:title", content: "Elissa Fan Plaza — Album 14" }, { property: "og:description", content: "The virtual fan plaza of Elissa, celebrating Album 14." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" }],
+    links: [
+      { rel: "preload", as: "image", href: FIRST_PAINT.landscape, media: "(orientation: landscape)", fetchPriority: "high" },
+      { rel: "preload", as: "image", href: FIRST_PAINT.portrait, media: "(orientation: portrait)", fetchPriority: "high" },
+    ] }),
   component: Index,
 });
 
 function Index() {
   const { agents, walkTo } = useCrowd(START);
   return (
-    <main className="relative h-dvh w-full overflow-hidden bg-background">
-      <picture>
-        <source media="(orientation: portrait)" srcSet={portrait} />
-        <img src={landscape} alt="Fan plaza" className="absolute inset-0 h-full w-full object-cover" />
-      </picture>
+    <main className="plaza-root relative h-dvh w-full overflow-hidden bg-background">
+      {/* Scene layer: sky, floor, wall and every decoration are separate layers */}
+      <PlazaScene />
       {/* Characters layer: tap the floor to walk */}
       <div
         id="characters-layer"
